@@ -9,3 +9,9 @@
 .filter-options li[aria-selected=true]{font-weight:700}
 .filter-options li:hover,.filter-options li.highlight{background:#e4f2fb;color:#114e77}
 .filter-options .no-match{color:#5d7080;cursor:default}
+
+.detailhead .detail-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:auto;flex:none}
+.copy-button{background:white;border:1px solid #aabfce;border-radius:7px;padding:8px 11px;color:#175987;font-size:14px;font-weight:650;white-space:nowrap}
+.copy-button:hover{background:#edf7fd}
+.manual-copy{display:block;width:calc(100% - 32px);min-height:9rem;margin:0 16px 12px;padding:8px;font:inherit}
+@media(max-width:720px){.detailhead>div.detail-actions{flex:1 0 100%}}

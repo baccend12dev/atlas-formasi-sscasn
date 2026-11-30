@@ -81,20 +81,51 @@ function showDetail(d) {
   const national=/casn nasional/i.test(d.nama_event);
   const link=node("a",national?"Portal pendaftaran":"Lihat di SSCASN","action");
   link.href=national?"https://daftar-sscasn.bkn.go.id/login":"https://sscasn.bkn.go.id/daftar-formasi/";
-  link.target="_blank"; link.rel="noopener noreferrer";head.append(link);
+  link.target="_blank"; link.rel="noopener noreferrer";
+  const actions=node("div",null,"detail-actions"), copy=node("button","Salin teks","copy-button");
+  copy.type="button";
+  copy.setAttribute("aria-live","polite");
+  actions.append(copy,link);head.append(actions);
   const facts=node("dl",null,"facts");
   const money=n=>"Rp "+fmt(n);
-  for(const [name,value] of [
+  const factValues=[
     ["Kebutuhan",fmt(d.jumlah)+" orang"],["Jenis formasi",d.jenis_formasi],
     ["Rentang usia",range(d.usia_min,d.usia_max,fmt," tahun")],
-    ["Estimasi gaji",range(d.penghasilan_min,d.penghasilan_max,money)]]) {
+    ["Estimasi gaji",range(d.penghasilan_min,d.penghasilan_max,money)]];
+  for(const [name,value] of factValues) {
     const fact=node("div");fact.append(node("dt",name),node("dd",value));facts.append(fact);
   }
   const sections=node("div",null,"sections"), edu=node("div",null,"edu");
   for(const label of d.pendidikan) edu.append(node("span",label));
-  sections.append(section("Lokasi penempatan",d.lokasi_formasi||"Tidak tersedia"),
+  const locationText=d.lokasi_formasi||"Tidak tersedia";
+  const description=plainText(d.jobdesc)||"Tidak tersedia";
+  sections.append(section("Lokasi penempatan",locationText),
     section("Kualifikasi pendidikan",d.pendidikan.length?edu:"Tidak tersedia"),
-    section("Deskripsi pekerjaan",plainText(d.jobdesc)||"Tidak tersedia"));
+    section("Deskripsi pekerjaan",description));
+  const shareText=[
+    "Jabatan: "+d.nama_jabatan, "Instansi: "+d.instansi,
+    "Seleksi: "+d.nama_event, "Jenis pengadaan: "+d.jenis_pengadaan, "",
+    ...factValues.map(([label,value])=>label+": "+value),
+    "Lokasi penempatan: "+locationText, "",
+    "Kualifikasi pendidikan:", ...(d.pendidikan.length?d.pendidikan.map(label=>"- "+label):["Tidak tersedia"]),
+    "", "Deskripsi pekerjaan:", description
+  ].join("\n");
+  copy.onclick=async()=>{
+    try {
+      await navigator.clipboard.writeText(shareText);
+      copy.textContent="Tersalin";
+    } catch {
+      let manual=panel.querySelector(".manual-copy");
+      if(!manual) {
+        manual=node("textarea",null,"manual-copy");
+        manual.readOnly=true;
+        manual.setAttribute("aria-label","Teks formasi untuk disalin");
+        head.after(manual);
+      }
+      manual.value=shareText; manual.focus(); manual.select();
+      copy.textContent="Salin teks terpilih";
+    }
+  };
   const docs=node("ol",null,"docs");
   for(const doc of d.persyaratan) {
     const li=node("li",plainText(doc.nama));
