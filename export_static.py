@@ -1,4 +1,4 @@
-﻿"""Bangun situs statis di docs/ dari snapshot aktif SQLite."""
+"""Bangun situs statis di docs/ dari snapshot aktif SQLite."""
 from collections import defaultdict
 from contextlib import closing
 import hashlib
@@ -12,7 +12,7 @@ from web import ASSETS, LOGOS, ROOT, PAGE_SIZE
 
 DEST = ROOT / "docs"
 CARD = ("event_id", "nama_event", "sub", "sub_label", "instansi", "nama_jabatan",
-        "lokasi_formasi", "jenis_formasi", "jenis_pengadaan")
+        "lokasi_formasi", "jenis_formasi", "jenis_pengadaan", "penghasilan_max")
 DETAIL = ("usia_min", "usia_max", "penghasilan_min", "penghasilan_max", "jobdesc",
           "periode", "jabatan_kode")
 

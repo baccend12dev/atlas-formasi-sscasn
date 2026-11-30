@@ -62,8 +62,10 @@ def results(db,p):
     total,quota=db.execute("SELECT count(*),coalesce(sum(jumlah),0)"+scope,values).fetchone()
     pages=max(1,math.ceil(total/PAGE_SIZE))
     page=min(pages,max(1,int(p.get("page",1))))
-    order="nama_jabatan COLLATE NOCASE,instansi,id" if p.get("sort")=="nama" else "jumlah DESC,nama_jabatan,id"
-    rows=db.execute("SELECT id,nama_jabatan,instansi,nama_event,jenis_formasi,jenis_pengadaan,lokasi_formasi,jumlah"+scope+
+    orders = {"nama": "nama_jabatan COLLATE NOCASE,instansi,id",
+              "gaji": "penghasilan_max DESC,jumlah DESC,nama_jabatan,id"}
+    order = orders.get(p.get("sort"), "jumlah DESC,nama_jabatan,id")
+    rows=db.execute("SELECT id,nama_jabatan,instansi,nama_event,jenis_formasi,jenis_pengadaan,lokasi_formasi,jumlah,penghasilan_max"+scope+
                     " ORDER BY "+order+" LIMIT ? OFFSET ?",[*values,PAGE_SIZE,(page-1)*PAGE_SIZE])
     cards = [dict(row, logo=LOGOS.get(row["instansi"])) for row in rows]
     group_total = db.execute("SELECT count(*) FROM formasi_detail WHERE (?='' OR event_id=?) AND (?='' OR "+SUB+"=?)",

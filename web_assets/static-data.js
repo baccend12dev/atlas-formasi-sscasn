@@ -1,4 +1,4 @@
-﻿"use strict";
+"use strict";
 window.atlasStatic = (() => {
   let catalog, lastDetail;
   const fields = ["nama_jabatan", "lokasi_formasi", "jenis_formasi", "nama_pendidikan"];
@@ -64,9 +64,15 @@ window.atlasStatic = (() => {
       && matchesEducation(r.pendidikan,p.nama_pendidikan)
       && r.jumlah>=Number(p.kuota||0)
       && (!q||[r.nama_jabatan,r.instansi,r.lokasi_formasi].some(v=>(v||"").toLowerCase().includes(q))));
-    hits.sort((a,b)=>p.sort==="nama"
-      ? compare(a.nama_jabatan.toLowerCase(),b.nama_jabatan.toLowerCase())||compare(a.instansi,b.instansi)||compare(a.id,b.id)
-      : b.jumlah-a.jumlah||compare(a.nama_jabatan,b.nama_jabatan)||compare(a.id,b.id));
+    hits.sort((a,b) => {
+      if (p.sort==="nama") return compare(a.nama_jabatan.toLowerCase(),b.nama_jabatan.toLowerCase())
+        || compare(a.instansi,b.instansi) || compare(a.id,b.id);
+      if (p.sort==="gaji") {
+        const salaryOrder=compare(b.penghasilan_max ?? -Infinity, a.penghasilan_max ?? -Infinity);
+        if (salaryOrder) return salaryOrder;
+      }
+      return b.jumlah-a.jumlah || compare(a.nama_jabatan,b.nama_jabatan) || compare(a.id,b.id);
+    });
     const pages=Math.max(1,Math.ceil(hits.length/pageSize));
     const page=Math.max(1,Math.min(Number(p.page)||1,pages));
     return {rows:hits.slice((page-1)*pageSize,page*pageSize),total:hits.length,

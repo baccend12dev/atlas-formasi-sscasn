@@ -47,7 +47,12 @@ function card(r) {
   const place=node("p",r.lokasi_formasi,"location"); place.title=r.lokasi_formasi;
   const foot=node("div",null,"cardfoot");
   foot.append(tags(r),node("span",r.jenis_formasi+" · "+fmt(r.jumlah)+" kebutuhan","minor"));
-  button.append(head,place,foot); item.append(button);
+  button.append(head,place);
+  if ($("sort").value==="gaji") {
+    const amount=r.penghasilan_max==null?"Tidak tercantum":"Rp "+fmt(r.penghasilan_max);
+    button.append(node("p","Estimasi gaji maksimum: "+amount,"agency"));
+  }
+  button.append(foot); item.append(button);
   button.onclick=()=>select(r.id,true).catch(fail);
   return item;
 }
