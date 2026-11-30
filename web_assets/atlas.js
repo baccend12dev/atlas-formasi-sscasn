@@ -14,6 +14,7 @@ function node(tag,text,css) {
   return item;
 }
 async function api(route, params={}) {
+  if (window.atlasStatic) return window.atlasStatic(route, params);
   const response = await fetch("/api/"+route+"?"+new URLSearchParams(params));
   if (!response.ok) throw Error("Permintaan gagal. Muat ulang halaman untuk mencoba kembali.");
   return response.json();
@@ -23,7 +24,7 @@ function badge(text,css="") { return node("span",text,"tag "+css); }
 function logo(record) {
   const box = node("span",null,"logo");
   box.setAttribute("aria-hidden","true");
-  if (record.logo) { const img = node("img"); img.alt=""; img.src="/logos/"+encodeURIComponent(record.logo); box.append(img); }
+  if (record.logo) { const img = node("img"); img.alt=""; img.src="./logos/"+encodeURIComponent(record.logo); box.append(img); }
   else box.textContent = record.instansi.slice(0,1);
   return box;
 }

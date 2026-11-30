@@ -58,3 +58,9 @@ Lembar Lintas rumpun pendidikan menguji semua jenjang menggunakan pola delapan r
 Jalankan `python web.py` lalu buka http://127.0.0.1:8765/ di browser. Pilih seleksi dan instansi/jenis pengadaan untuk membatasi opsi berikutnya. Klik nama jabatan untuk membuka detail. Halaman membaca snapshot aktif dari SQLite. Untuk menyegarkan sumber, jalankan `python main.py --mode update` lalu muat ulang halaman. Hentikan server dengan Ctrl+C.
 
 Pada desktop, pilih kartu untuk membandingkan daftar dengan detail di sebelah kanan. Pada layar kecil, ketuk kartu dan gunakan **Kembali ke daftar**. Filter dan halaman tercatat di URL untuk membuka kembali hasil yang sama. Logo instansi dibaca dari aset lokal. Tautan pendaftaran membuka portal resmi dan membutuhkan internet.
+
+## Situs statis
+
+Jalankan `python export_static.py` untuk menghasilkan `docs/` dari snapshot aktif di SQLite. Uji dengan `python -m http.server 8766 --bind 127.0.0.1 --directory docs` lalu buka http://127.0.0.1:8766/. Hosting cukup menyajikan isi folder ini. Indeks JSON memuat informasi pencarian, sedangkan rincian formasi dibaca per kelompok saat dibuka. JSON yang diterbitkan dapat diunduh oleh pengunjung.
+
+Untuk memperbarui situs, jalankan `python main.py --mode update`, ulangi ekspor, periksa perubahan di `docs/`, lalu commit dan push. Untuk GitHub Pages, gunakan branch main dan folder /docs sebagai sumber publikasi.
