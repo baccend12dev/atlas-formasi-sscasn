@@ -33,10 +33,12 @@ function tags(r) {
   b.append(badge(r.nama_event),badge(r.jenis_pengadaan,"rose"));
   return b;
 }
+let listScroll = 0;
 function backToList() {
   columns.classList.remove("reading");
   const active = document.querySelector(".card[aria-pressed=true]");
-  if (active) active.focus();
+  if (active) active.focus({preventScroll:true});
+  window.scrollTo(0,listScroll);
 }
 function card(r) {
   const item=node("li"), button=node("button",null,"card");
@@ -143,9 +145,16 @@ async function select(id,fromClick) {
   for(const b of document.querySelectorAll(".card")) b.setAttribute("aria-pressed",String(b.dataset.id===id));
   $("detail").replaceChildren(node("p","Memuat detail formasi…","empty"));
   if(fromClick && matchMedia("(max-width:720px)").matches) {
+    listScroll=window.scrollY;
     columns.classList.add("reading");$("detail").focus();$("detail").scrollIntoView({block:"start"});
   }
-  const d=await api("detail",{id});
+  let d;
+  try {
+    d=await api("detail",{id});
+  } catch(error) {
+    if(version===state.detail && columns.classList.contains("reading")) backToList();
+    throw error;
+  }
   if(version===state.detail)showDetail(d);
 }
 function params() {
@@ -322,6 +331,11 @@ async function refreshFilters(initial=false) {
   }
   await load();
 }
+$("mobileFilter").onclick=()=>{
+  const expanded=$("controls").classList.toggle("expanded");
+  $("mobileFilter").setAttribute("aria-expanded",String(expanded));
+  $("mobileFilter").textContent=expanded?"Tutup filter":"Filter";
+};
 function restart() {state.page=1;state.results++;state.detail++;columns.classList.remove("reading");}
 for(const [key,title] of Object.entries({...labels,kuotaMin:"Kuota minimum"})) {
   if(key==="event")continue;

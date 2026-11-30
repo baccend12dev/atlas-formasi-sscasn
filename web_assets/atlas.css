@@ -25,3 +25,35 @@
 .event-choices label:hover span{background:#dbeaf5}
 .event-choices input:checked+span{background:#146caa;color:white}
 .event-choices input:focus-visible+span{outline:2px solid #12334d;outline-offset:-2px}
+
+#mobileFilter{display:none}
+@media(max-width:720px){
+  .wrap{padding-inline:14px}
+  .nav{height:50px}.intro{gap:12px;padding:18px 0 14px}
+  .intro h1{font-size:32px}.intro p{margin-top:5px}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:8px}
+  .stats div{padding-left:9px}.stats strong{font-size:19px}
+  .event-strip{margin-bottom:10px}
+  .event-choices span{display:grid;place-items:center;min-height:44px;padding:7px 12px}
+  .filters{padding:12px}.filterhead{gap:8px}.filterhead h2{font-size:16px;margin-right:auto}
+  #mobileFilter{display:inline-block;min-height:44px;padding:0 12px;font-size:14px;font-weight:650;color:#145989;background:#ecf6fd;border:1px solid #c2dcea;border-radius:8px}
+  #reset{min-height:44px}.controls{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:5px}
+  .controls:not(.expanded)>:not(.search){display:none}
+  .controls input,#sort{min-height:44px;font-size:16px}
+  .filter-options{max-height:min(240px,36dvh)}.filter-options li{min-height:44px}
+  .resultbar{gap:8px;margin:12px 0}.resultbar label{width:100%;justify-content:space-between}
+  .card{padding:13px}.cardhead>div,.facts>div{min-width:0}
+  .cardhead strong,.agency,.facts dd,.edu span{overflow-wrap:anywhere}
+  .location{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .cardfoot{align-items:start}.cardfoot .minor{display:block;width:100%}
+  .pager button,.copy-button,.detail-actions .action{min-height:44px;display:inline-grid;place-items:center}
+  main:has(.columns.reading)>.intro,main:has(.columns.reading)>.event-strip,
+  main:has(.columns.reading)>.filters,main:has(.columns.reading)>.resultbar{display:none}
+  .columns.reading{padding-top:8px}.detail{overflow:visible}
+  #mobileBack{position:sticky;top:0;z-index:2;display:block;background:white;width:100%;min-height:48px;text-align:left;margin:0;padding:12px 14px;border-radius:12px 12px 0 0;border-bottom:1px solid var(--line)}
+  .detailhead .detail-actions{width:100%;gap:8px}.detail-actions>*{flex:1;text-align:center}
+  .edu span{max-width:100%}.sections p,.docs li{font-size:16px}
+}
+@media(max-width:380px){
+  .facts{grid-template-columns:1fr}.filterhead{gap:5px}.filterhead h2{font-size:15px}
+}
