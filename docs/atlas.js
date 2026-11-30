@@ -280,11 +280,39 @@ function searchableFilter(select, title) {
   return field;
 }
 
+function showEventChoices(events, selected) {
+  const group=$("eventChoices");
+  const choices=[["","Semua seleksi"], ...events];
+  const value=choices.some(([id])=>id===selected) ? selected : "";
+  $("event").value=value;
+  choices.forEach(([id,title],index)=>{
+    let label=group.children[index];
+    if (!label) {
+      label=node("label");
+      const radio=node("input");
+      radio.type="radio";
+      radio.name="seleksi";
+      radio.onchange=()=>{
+        $("event").value=radio.value;
+        $("event").dispatchEvent(new Event("change"));
+      };
+      label.append(radio,node("span"));
+      group.append(label);
+    }
+    const [radio,caption]=label.children;
+    radio.value=id;
+    radio.checked=id===value;
+    caption.textContent=title;
+  });
+  while(group.children.length>choices.length) group.lastElementChild.remove();
+}
+
 async function refreshFilters(initial=false) {
   const version=++state.filters;
   const data=await api("filters",{event:initial?query.get("event")||"":$("event").value,sub:initial?query.get("sub")||"":$("sub").value});
   if(version!==state.filters)return;
-  for(const k of keys) {
+  showEventChoices(data.event,initial?query.get("event"):$("event").value);
+  for(const k of keys.slice(1)) {
     const input=$(k), selectValue=initial?query.get(k):input.value;
     input.replaceChildren(new Option("Semua",""));
     const choices=document.createDocumentFragment();
@@ -296,6 +324,7 @@ async function refreshFilters(initial=false) {
 }
 function restart() {state.page=1;state.results++;state.detail++;columns.classList.remove("reading");}
 for(const [key,title] of Object.entries({...labels,kuotaMin:"Kuota minimum"})) {
+  if(key==="event")continue;
   const label=node("label",title), input=node(key==="kuotaMin"?"input":"select");input.id=key;
   if(key==="kuotaMin"){input.type="number";input.min="0";input.placeholder="0";}
   if(key==="kuotaMin") { label.append(input); $("controls").append(label); }
