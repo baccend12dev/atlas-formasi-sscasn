@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Database SQLite lokal dan file transaksi
+/data/sscasn.db
+/data/sscasn.db-*
+
+# Snapshot hasil unduhan dan ekspor
+/data/raw/formasi_raw*.json
+/output/
+
+# Konfigurasi lokal
+.env
+.env.*
+!.env.example
+
+# Metadata sistem operasi
+Thumbs.db
+.DS_Store
