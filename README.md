@@ -4,6 +4,8 @@ Database lokal ada di `data/sscasn.db`. Buka dengan klien SQLite atau modul Pyth
 
 ## Menjalankan
 
+Untuk permintaan rutin “jalankan get data”, ikuti [panduan pembaruan data](AGENTS.md).
+
 Gunakan Python 3.10+ dari direktori proyek.
 
 ```powershell
