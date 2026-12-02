@@ -366,26 +366,68 @@ $("reset").onclick=()=>{
   for(const k of [...keys,"q","kuotaMin"])$(k).value="";
   $("sort").value="kuota";refreshFilters().catch(fail);
 };
+function competition(ratio) {
+  if (ratio>=20) return ["Sangat ketat","very-tight"];
+  if (ratio>=5) return ["Ketat","tight"];
+  if (ratio>=1) return ["Sedang","medium"];
+  return ["Longgar","relaxed"];
+}
+function applicantLink(row) {
+  const link=node("a",row.instansi);
+  link.href="?sub="+encodeURIComponent(row.instansi);
+  link.title="Lihat formasi "+row.instansi;
+  return link;
+}
+function renderHighlights() {
+  const byRatio=[...applicantSnapshot.rows].sort((a,b)=>b.applicants/b.quota-a.applicants/a.quota);
+  const fill=(id,rows)=>{
+    const items=rows.map(row=>{
+      const item=node("li"), value=node("strong",decimal(row.applicants/row.quota)+" : 1");
+      item.append(applicantLink(row),value);return item;
+    });
+    $(id).replaceChildren(...items);
+  };
+  fill("tightestAgencies",byRatio.slice(0,3));
+  fill("loosestAgencies",byRatio.slice(-3).reverse());
+}
+function applicantMetric(label,value) {
+  const item=node("div");
+  item.append(node("span",label),node("strong",value));
+  return item;
+}
 function renderApplicants() {
   if (!applicantSnapshot) return;
   const rows = [...applicantSnapshot.rows];
   const order = $("applicantSort").value;
   rows.sort((a,b) => {
-    if (order==="applicants") return b.applicants-a.applicants;
-    if (order==="submitted") return b.submitted-a.submitted;
-    if (order==="quota") return b.quota-a.quota;
-    return b.applicants/b.quota-a.applicants/a.quota || b.applicants-a.applicants;
+    if (order==="competition") return b.applicants/b.quota-a.applicants/a.quota;
+    if (order==="relaxed") return a.applicants/a.quota-b.applicants/b.quota;
+    if (order==="submitRate") return b.submitted/b.applicants-a.submitted/a.applicants;
+    return b.applicants-a.applicants;
   });
   const visible = showAllApplicants ? rows : rows.slice(0,8);
-  const body = document.createDocumentFragment();
-  for (const row of visible) {
-    const tr=node("tr");
-    tr.append(node("td",row.instansi),node("td",fmt(row.quota)),node("td",fmt(row.applicants)),
-      node("td",fmt(row.submitted)),node("td",decimal(row.applicants/row.quota)+"x"),
-      node("td",decimal(row.submitted/row.quota)+"x"));
-    body.append(tr);
-  }
-  $("applicantRows").replaceChildren(body);
+  const maximum=Math.max(...applicantSnapshot.rows.map(row=>row.applicants));
+  const items=visible.map((row,index)=>{
+    const ratio=row.applicants/row.quota, submitRate=row.submitted/row.applicants;
+    const [status,statusClass]=competition(ratio);
+    const item=node("li",null,"applicant-row");
+    const rank=node("span",String(index+1),"applicant-rank");
+    const content=node("div",null,"applicant-row-content");
+    const heading=node("div",null,"applicant-row-head");
+    heading.append(applicantLink(row),badge(status,"competition-badge "+statusClass));
+    const track=node("div",null,"applicant-track"), applicants=node("div",null,"applicant-bar");
+    const submitted=node("div",null,"submitted-bar");
+    applicants.style.width=(100*row.applicants/maximum).toFixed(2)+"%";
+    submitted.style.width=(100*submitRate).toFixed(2)+"%";
+    applicants.append(submitted);track.append(applicants);
+    const metrics=node("div",null,"applicant-metrics");
+    metrics.append(applicantMetric("Pelamar",fmt(row.applicants)),
+      applicantMetric("Submit",fmt(row.submitted)+" ("+decimal(100*submitRate)+"%)"),
+      applicantMetric("Kebutuhan",fmt(row.quota)),applicantMetric("Persaingan",decimal(ratio)+" : 1"));
+    content.append(heading,track,metrics);
+    item.append(rank,logo(row),content);return item;
+  });
+  $("applicantRows").replaceChildren(...items);
   $("applicantMore").hidden=rows.length<=8;
   $("applicantMore").textContent=showAllApplicants?"Tampilkan ringkas":"Tampilkan semua "+rows.length+" instansi";
 }
@@ -394,12 +436,14 @@ async function loadApplicants() {
   $("applicantTotal").textContent=fmt(applicantSnapshot.total_applicants);
   $("submittedTotal").textContent=fmt(applicantSnapshot.total_submitted);
   $("applicantQuota").textContent=fmt(applicantSnapshot.total_quota);
-  $("submitRate").textContent=decimal(100*applicantSnapshot.total_submitted/applicantSnapshot.total_applicants)+"%";
+  $("submitRate").textContent=decimal(100*applicantSnapshot.total_submitted/applicantSnapshot.total_applicants)+"% dari pelamar";
+  $("averageCompetition").textContent=decimal(applicantSnapshot.total_applicants/applicantSnapshot.total_quota)+" : 1";
   const date=new Intl.DateTimeFormat("id-ID",{dateStyle:"long",timeStyle:"short",timeZone:"Asia/Jakarta"})
     .format(new Date(applicantSnapshot.as_of));
   $("applicantDate").textContent="Data BKN per "+date+" WIB · diperbarui saat BKN merilis snapshot baru";
   $("applicantSource").href=applicantSnapshot.source_url;
   $("applicantSource").textContent="Sumber: "+applicantSnapshot.source_label;
+  renderHighlights();
   renderApplicants();
 }
 $("applicantSort").onchange=renderApplicants;

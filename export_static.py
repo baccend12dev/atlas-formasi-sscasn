@@ -75,6 +75,7 @@ def build(db):
     applicant_data["total_quota"] = sum(quota_by_agency[row["instansi"]] for row in applicant_data["rows"])
     for row in applicant_data["rows"]:
         row["quota"] = quota_by_agency[row["instansi"]]
+        row["logo"] = LOGOS.get(row["instansi"])
     write_json(data / "applicants.json", applicant_data)
     return len(rows)
 

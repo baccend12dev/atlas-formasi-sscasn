@@ -81,6 +81,7 @@ def applicants(db):
     data["total_quota"] = sum(quotas[row["instansi"]] for row in data["rows"])
     for row in data["rows"]:
         row["quota"] = quotas[row["instansi"]]
+        row["logo"] = LOGOS.get(row["instansi"])
     return data
 
 
