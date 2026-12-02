@@ -448,6 +448,17 @@ async function loadApplicants() {
 }
 $("applicantSort").onchange=renderApplicants;
 $("applicantMore").onclick=()=>{showAllApplicants=!showAllApplicants;renderApplicants();};
+function setApplicantExpanded(expanded) {
+  $("applicantPanel").hidden=!expanded;
+  $("applicantToggle").setAttribute("aria-expanded",String(expanded));
+  $("applicantToggle").querySelector("b").textContent=expanded?"Tutup statistik":"Lihat jumlah pendaftar";
+  if (expanded) $("applicantPanel").scrollIntoView({block:"start",behavior:"smooth"});
+}
+$("applicantToggle").onclick=()=>setApplicantExpanded($("applicantPanel").hidden);
+$("applicantMinimize").onclick=()=>{
+  setApplicantExpanded(false);
+  $("applicantToggle").scrollIntoView({block:"center",behavior:"smooth"});
+};
 async function start() {
   const s=await api("summary");
   for(const k of ["total","kuota","instansi"])$(k).textContent=fmt(s[k]);

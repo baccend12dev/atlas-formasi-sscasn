@@ -58,8 +58,15 @@
   .facts{grid-template-columns:1fr}.filterhead{gap:5px}.filterhead h2{font-size:15px}
 }
 
+.applicant-toggle-row{margin-bottom:14px}
+.applicant-toggle-row button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:12px 16px;text-align:left;color:#23435b;background:#fff;border:1px solid var(--line);border-radius:12px}
+.applicant-toggle-row button:hover{border-color:#8db8d5;background:#fafdff}
+.applicant-toggle-row span{display:grid;gap:2px;min-width:0}.applicant-toggle-row strong{font-size:14px}.applicant-toggle-row small{color:#667f92;font-size:12px}
+.applicant-toggle-row b{flex:none;padding:7px 11px;color:#fff;background:#146caa;border-radius:7px;font-size:12px}
 .applicant-panel{margin-bottom:14px;padding:22px;overflow:hidden;background:linear-gradient(180deg,#fff 0,#fbfdff 100%)}
+.applicant-panel[hidden]{display:none}
 .applicant-head,.applicant-chart-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+.applicant-head-actions{display:flex;align-items:center;gap:12px;flex:none}
 .applicant-head h2{margin:2px 0 5px;font-size:24px;letter-spacing:-.6px}
 .applicant-head p,.applicant-chart-head p{margin:0;color:#52677b;font-size:13px}
 .eyebrow{color:#146caa!important;font-weight:750;text-transform:uppercase;letter-spacing:.08em}
@@ -99,8 +106,10 @@
 .applicant-metrics div{min-width:0;font-size:11px;color:#71879a}.applicant-metrics span{margin-right:4px}.applicant-metrics strong{color:#29485f;white-space:nowrap}
 #applicantMore{margin-top:10px;padding:5px 0}
 @media(max-width:720px){
-  main:has(.columns.reading)>.applicant-panel{display:none}
+  main:has(.columns.reading)>.applicant-panel,main:has(.columns.reading)>.applicant-toggle-row{display:none}
+  .applicant-toggle-row button{align-items:flex-start;padding:11px 12px}.applicant-toggle-row small{display:none}.applicant-toggle-row b{display:grid;place-items:center;flex:0 0 46%;max-width:46%;text-align:center;white-space:normal}
   .applicant-panel{padding:14px}.applicant-head{align-items:flex-start;flex-direction:column;gap:7px}
+  .applicant-head-actions{width:100%;justify-content:space-between}
   .applicant-head h2{font-size:19px}.applicant-summary{grid-template-columns:1fr 1fr;gap:7px;margin:13px 0}
   .applicant-summary div{padding:10px}.applicant-summary strong{font-size:19px}
   .competition-highlights{grid-template-columns:1fr}.applicant-chart-head{align-items:flex-start;flex-direction:column;gap:9px}.applicant-chart-head label{width:100%;justify-content:space-between}
