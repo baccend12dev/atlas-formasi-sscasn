@@ -16,6 +16,7 @@ SUB = """CASE WHEN nama_event LIKE '%casn nasional%' THEN instansi
 FIELDS = ["nama_jabatan", "lokasi_formasi", "jenis_formasi", "nama_pendidikan"]
 PAGE_SIZE = 20
 ASSETS = ROOT / "web_assets"
+APPLICANT_SNAPSHOT = ROOT / "data" / "applicant_snapshot.json"
 LOGOS = json.loads((ASSETS / "logos.json").read_text("utf-8-sig"))
 STATIC = {"/atlas.css": ("atlas.css", "text/css"), "/atlas.js": ("atlas.js", "text/javascript")}
 STATIC.update({"/logos/" + name: (name, "image/webp") for name in LOGOS.values()})
@@ -73,6 +74,16 @@ def results(db,p):
     return dict(rows=cards,total=total,quota=quota,page=page,pages=pages,group_total=group_total)
 
 
+def applicants(db):
+    data = json.loads(APPLICANT_SNAPSHOT.read_text(encoding="utf8"))
+    quotas = dict(db.execute("""SELECT instansi,sum(jumlah) FROM formasi_detail
+        WHERE lower(nama_event) LIKE '%casn nasional%' GROUP BY instansi"""))
+    data["total_quota"] = sum(quotas[row["instansi"]] for row in data["rows"])
+    for row in data["rows"]:
+        row["quota"] = quotas[row["instansi"]]
+    return data
+
+
 class Handler(BaseHTTPRequestHandler):
     def respond(self,code,body,kind="application/json"):
         if kind=="application/json":
@@ -97,6 +108,8 @@ class Handler(BaseHTTPRequestHandler):
                 db.execute("BEGIN")
                 if url.path=="/api/filters":
                     result=filters(db,p)
+                elif url.path=="/api/applicants":
+                    result=applicants(db)
                 elif url.path=="/api/results":
                     result=results(db,p)
                 elif url.path=="/api/summary":

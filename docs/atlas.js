@@ -6,6 +6,7 @@ const keys = Object.keys(labels);
 const state = {page:1, selected:null, results:0, filters:0, detail:0};
 const columns = document.querySelector(".columns");
 const query = new URLSearchParams(location.search);
+let applicantSnapshot, showAllApplicants = false;
 let timer;
 function node(tag,text,css) {
   const item = document.createElement(tag);
@@ -21,6 +22,7 @@ async function api(route, params={}) {
 }
 function fail(error) { $("error").textContent = error.message; }
 function badge(text,css="") { return node("span",text,"tag "+css); }
+function decimal(n) { return Number(n).toLocaleString("id-ID",{maximumFractionDigits:2}); }
 function logo(record) {
   const box = node("span",null,"logo");
   box.setAttribute("aria-hidden","true");
@@ -364,12 +366,50 @@ $("reset").onclick=()=>{
   for(const k of [...keys,"q","kuotaMin"])$(k).value="";
   $("sort").value="kuota";refreshFilters().catch(fail);
 };
+function renderApplicants() {
+  if (!applicantSnapshot) return;
+  const rows = [...applicantSnapshot.rows];
+  const order = $("applicantSort").value;
+  rows.sort((a,b) => {
+    if (order==="applicants") return b.applicants-a.applicants;
+    if (order==="submitted") return b.submitted-a.submitted;
+    if (order==="quota") return b.quota-a.quota;
+    return b.applicants/b.quota-a.applicants/a.quota || b.applicants-a.applicants;
+  });
+  const visible = showAllApplicants ? rows : rows.slice(0,8);
+  const body = document.createDocumentFragment();
+  for (const row of visible) {
+    const tr=node("tr");
+    tr.append(node("td",row.instansi),node("td",fmt(row.quota)),node("td",fmt(row.applicants)),
+      node("td",fmt(row.submitted)),node("td",decimal(row.applicants/row.quota)+"x"),
+      node("td",decimal(row.submitted/row.quota)+"x"));
+    body.append(tr);
+  }
+  $("applicantRows").replaceChildren(body);
+  $("applicantMore").hidden=rows.length<=8;
+  $("applicantMore").textContent=showAllApplicants?"Tampilkan ringkas":"Tampilkan semua "+rows.length+" instansi";
+}
+async function loadApplicants() {
+  applicantSnapshot=await api("applicants");
+  $("applicantTotal").textContent=fmt(applicantSnapshot.total_applicants);
+  $("submittedTotal").textContent=fmt(applicantSnapshot.total_submitted);
+  $("applicantQuota").textContent=fmt(applicantSnapshot.total_quota);
+  $("submitRate").textContent=decimal(100*applicantSnapshot.total_submitted/applicantSnapshot.total_applicants)+"%";
+  const date=new Intl.DateTimeFormat("id-ID",{dateStyle:"long",timeStyle:"short",timeZone:"Asia/Jakarta"})
+    .format(new Date(applicantSnapshot.as_of));
+  $("applicantDate").textContent="Data BKN per "+date+" WIB · diperbarui saat BKN merilis snapshot baru";
+  $("applicantSource").href=applicantSnapshot.source_url;
+  $("applicantSource").textContent="Sumber: "+applicantSnapshot.source_label;
+  renderApplicants();
+}
+$("applicantSort").onchange=renderApplicants;
+$("applicantMore").onclick=()=>{showAllApplicants=!showAllApplicants;renderApplicants();};
 async function start() {
   const s=await api("summary");
   for(const k of ["total","kuota","instansi"])$(k).textContent=fmt(s[k]);
   $("date").textContent="Snapshot lokal · "+new Intl.DateTimeFormat("id-ID",{dateStyle:"long",timeZone:"Asia/Jakarta"}).format(new Date(s.snapshot));
   for(const k of ["q","kuotaMin","sort"])if(query.has(k))$(k).value=query.get(k);
   state.page=Math.max(1,parseInt(query.get("page"),10)||1);
-  await refreshFilters(true);
+  await Promise.all([refreshFilters(true),loadApplicants()]);
 }
 start().catch(fail);

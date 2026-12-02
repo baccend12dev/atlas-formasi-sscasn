@@ -11,6 +11,7 @@ from processor import options, subevent
 from web import ASSETS, LOGOS, ROOT, PAGE_SIZE
 
 DEST = ROOT / "docs"
+APPLICANT_SNAPSHOT = ROOT / "data" / "applicant_snapshot.json"
 CARD = ("event_id", "nama_event", "sub", "sub_label", "instansi", "nama_jabatan",
         "lokasi_formasi", "jenis_formasi", "jenis_pengadaan", "penghasilan_max")
 DETAIL = ("usia_min", "usia_max", "penghasilan_min", "penghasilan_max", "jobdesc",
@@ -61,6 +62,20 @@ def build(db):
                instansi=len(lookup["instansi"]), snapshot=snapshot), pageSize=PAGE_SIZE,
                columns=CARD, values={k:list(v) for k,v in lookup.items()}, education=list(education),
                combinations=list(combinations), logos=LOGOS, rows=rows))
+    applicant_data = json.loads(APPLICANT_SNAPSHOT.read_text(encoding="utf8"))
+    quota_by_agency = dict(db.execute("""SELECT instansi,sum(jumlah) FROM formasi_detail
+        WHERE lower(nama_event) LIKE '%casn nasional%' GROUP BY instansi"""))
+    applicant_total = sum(row["applicants"] for row in applicant_data["rows"])
+    submitted_total = sum(row["submitted"] for row in applicant_data["rows"])
+    if (applicant_total, submitted_total) != (applicant_data["total_applicants"], applicant_data["total_submitted"]):
+        raise ValueError("Total snapshot pelamar tidak sesuai dengan rincian instansi.")
+    missing = [row["instansi"] for row in applicant_data["rows"] if row["instansi"] not in quota_by_agency]
+    if missing:
+        raise ValueError("Instansi snapshot pelamar tidak ditemukan: " + ", ".join(missing))
+    applicant_data["total_quota"] = sum(quota_by_agency[row["instansi"]] for row in applicant_data["rows"])
+    for row in applicant_data["rows"]:
+        row["quota"] = quota_by_agency[row["instansi"]]
+    write_json(data / "applicants.json", applicant_data)
     return len(rows)
 
 

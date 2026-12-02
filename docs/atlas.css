@@ -57,3 +57,34 @@
 @media(max-width:380px){
   .facts{grid-template-columns:1fr}.filterhead{gap:5px}.filterhead h2{font-size:15px}
 }
+
+.applicant-panel{margin-bottom:14px;padding:20px;overflow:hidden}
+.applicant-head,.applicant-tools{display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+.applicant-head h2{margin:2px 0 4px;font-size:22px;letter-spacing:-.4px}
+.applicant-head p,.applicant-tools p{margin:0;color:#52677b;font-size:13px}
+.eyebrow{color:#146caa!important;font-weight:750;text-transform:uppercase;letter-spacing:.08em}
+.source-link{color:#135da2;font-size:13px;font-weight:700;text-decoration:none}
+.source-link:hover{text-decoration:underline}
+.applicant-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.applicant-summary div{padding:13px 14px;border:1px solid #dbe5ee;border-radius:9px;background:#f7fbfe}
+.applicant-summary strong{display:block;font-size:22px;color:#153f60}
+.applicant-summary span{font-size:12px;color:#52677b}
+.applicant-tools{align-items:center;margin-bottom:8px}
+.applicant-tools label{display:flex;align-items:center;gap:7px;color:#40596e;font-size:13px;font-weight:650}
+#applicantSort{font:inherit;color:#223d55;background:white;border:1px solid #b9cbd9;border-radius:6px;padding:7px;min-height:36px}
+.applicant-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px}
+.applicant-table{width:100%;border-collapse:collapse;font-size:13px}
+.applicant-table th,.applicant-table td{padding:9px 11px;text-align:right;border-bottom:1px solid #e3eaf0;white-space:nowrap}
+.applicant-table th{background:#edf5fb;color:#315873;font-size:12px}
+.applicant-table th:first-child,.applicant-table td:first-child{text-align:left;white-space:normal;min-width:240px}
+.applicant-table tbody tr:last-child td{border-bottom:0}
+.applicant-table tbody tr:hover{background:#f7fbfe}
+#applicantMore{margin-top:10px;padding:5px 0}
+@media(max-width:720px){
+  main:has(.columns.reading)>.applicant-panel{display:none}
+  .applicant-panel{padding:14px}.applicant-head{align-items:flex-start;flex-direction:column;gap:7px}
+  .applicant-head h2{font-size:19px}.applicant-summary{grid-template-columns:1fr 1fr;gap:7px;margin:13px 0}
+  .applicant-summary div{padding:10px}.applicant-summary strong{font-size:19px}
+  .applicant-tools{align-items:flex-start;flex-direction:column;gap:8px}.applicant-tools label{width:100%;justify-content:space-between}
+  #applicantSort{min-height:44px;max-width:65%}.applicant-table{min-width:760px}
+}

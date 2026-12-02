@@ -30,6 +30,7 @@ window.atlasStatic = (() => {
     return choices.includes(label) || choices.includes(wildcard);
   }
   async function request(route,p={}) {
+    if (route==="applicants") return read("applicants.json");
     if (!catalog) catalog=init().catch(error=>{catalog=null;throw error;});
     const {rows,summary,pageSize}=await catalog;
     if (route==="summary") return summary;

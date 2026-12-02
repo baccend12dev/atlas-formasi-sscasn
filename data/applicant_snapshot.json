@@ -1,0 +1,32 @@
+{
+  "as_of": "2026-12-01T09:49:00+07:00",
+  "published_at": "2026-12-01T19:30:00+07:00",
+  "source_label": "BKN melalui detikEdu",
+  "source_url": "https://www.detik.com/edu/detikpedia/d-8778728/update-pelamar-cpns-2026-297-ribu-orang-daftar-kemenhut-terbanyak",
+  "total_applicants": 297061,
+  "total_submitted": 65389,
+  "rows": [
+    {"instansi": "Kementerian Kehutanan", "applicants": 54657, "submitted": 13281},
+    {"instansi": "Kementerian Hukum", "applicants": 46526, "submitted": 14292},
+    {"instansi": "Kementerian Hak Asasi Manusia", "applicants": 32669, "submitted": 9430},
+    {"instansi": "Badan Pemeriksa Keuangan", "applicants": 21658, "submitted": 4308},
+    {"instansi": "Kementerian Koperasi", "applicants": 21476, "submitted": 6152},
+    {"instansi": "Badan Pengawasan Keuangan dan Pembangunan", "applicants": 20251, "submitted": 5623},
+    {"instansi": "Mahkamah Agung RI", "applicants": 19783, "submitted": 914},
+    {"instansi": "Badan Siber dan Sandi Negara", "applicants": 14923, "submitted": 1686},
+    {"instansi": "Kementerian Imigrasi dan Pemasyarakatan", "applicants": 11804, "submitted": 1231},
+    {"instansi": "Badan Gizi Nasional", "applicants": 10779, "submitted": 1515},
+    {"instansi": "Kementerian Kelautan dan Perikanan", "applicants": 9284, "submitted": 2426},
+    {"instansi": "Kementerian Pertanian", "applicants": 9045, "submitted": 1704},
+    {"instansi": "Kepolisian Negara", "applicants": 6027, "submitted": 495},
+    {"instansi": "Badan Pusat Statistik", "applicants": 4991, "submitted": 695},
+    {"instansi": "Kementerian Keuangan", "applicants": 4538, "submitted": 944},
+    {"instansi": "Kementerian Kesehatan", "applicants": 2295, "submitted": 194},
+    {"instansi": "Kementerian Agama", "applicants": 2101, "submitted": 291},
+    {"instansi": "Kejaksaan Republik Indonesia", "applicants": 1761, "submitted": 61},
+    {"instansi": "Kementerian Kependudukan Dan Pembangunan Keluarga/Badan Kependudukan Dan Keluarga Berencana Nasional", "applicants": 1579, "submitted": 139},
+    {"instansi": "Kementerian Pendidikan Dasar dan Menengah", "applicants": 475, "submitted": 4},
+    {"instansi": "Badan Intelijen Negara", "applicants": 329, "submitted": 4},
+    {"instansi": "Kementerian Luar Negeri", "applicants": 110, "submitted": 0}
+  ]
+}
